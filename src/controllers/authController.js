@@ -1,5 +1,9 @@
-import handleResponse from "../middleware/handleResponse.js";
+import {
+  successResponse,
+  errorResponse,
+} from "../middleware/handleResponse.js";
 import { registerUser, loginUser } from "../models/authModel.js";
+
 export const registerUserController = async (req, res, next) => {
   try {
     const result = await registerUser(
@@ -17,7 +21,7 @@ export const registerUserController = async (req, res, next) => {
       req.body.state,
       req.body.zip,
     );
-    handleResponse(res, 201, result, "User created successfully");
+    return successResponse(res, result, 201);
   } catch (err) {
     next(err);
   }
@@ -28,10 +32,10 @@ export const loginUserController = async (req, res, next) => {
     const result = await loginUser(req.body.user_email, req.body.user_pass);
 
     if (result?.error) {
-      return handleResponse(res, 401, null, result.error);
+      return errorResponse(res, "AUTHENTICATION_ERROR", result.error, 401);
     }
-    // Fallback if result is not ok and no error
-    return handleResponse(res, 400, null, "Invalid login response");
+
+    return successResponse(res, result, 200);
   } catch (err) {
     next(err);
   }
