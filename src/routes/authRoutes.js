@@ -1,5 +1,4 @@
 import express from "express";
-import { authenticateToken } from "../middleware/auth.js";
 
 const router = express.Router();
 import {
@@ -12,12 +11,11 @@ router.post("/auth/login", loginUserController);
 // router.post("/auth/logout", logoutUser);
 // router.post("/auth/refresh-token", refreshToken);
 
-// Test route to verify authentication middleware
-router.get("/auth/test-protected", authenticateToken, (req, res) => {
+// Test route (authentication removed)
+router.get("/auth/test-protected", (req, res) => {
   res.json({
     success: true,
-    message: "Authentication successful",
-    user_id: req.user.id,
+    message: "Authentication removed - route is now public",
   });
 });
 

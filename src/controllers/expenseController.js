@@ -27,10 +27,8 @@ export const createExpense = async (req, res, next) => {
   const client = await pool.connect();
 
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const {
+      user_id,
       category_id,
       payment_method_id,
       amount,
@@ -43,42 +41,12 @@ export const createExpense = async (req, res, next) => {
     } = req.body;
 
     // Validate required fields
-    if (!category_id || !payment_method_id || !amount || !expense_date) {
+    if (!user_id || !amount || !expense_date) {
       return errorResponse(
         res,
         "VALIDATION_ERROR",
-        "Missing required fields: category_id, payment_method_id, amount, and expense_date are required",
+        "Missing required fields: user_id, amount, and expense_date are required",
         400,
-      );
-    }
-
-    // Verify category belongs to user
-    const category = await getCategoryById(category_id);
-    if (!category) {
-      return errorResponse(res, "NOT_FOUND", "Category not found", 404);
-    }
-
-    if (category.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to use this category",
-        403,
-      );
-    }
-
-    // Verify payment method belongs to user
-    const paymentMethod = await getPaymentMethodById(payment_method_id);
-    if (!paymentMethod) {
-      return errorResponse(res, "NOT_FOUND", "Payment method not found", 404);
-    }
-
-    if (paymentMethod.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to use this payment method",
-        403,
       );
     }
 
@@ -107,9 +75,9 @@ export const createExpense = async (req, res, next) => {
     `;
 
     const expenseResult = await client.query(expenseQuery, [
-      userId,
-      category_id,
-      payment_method_id,
+      user_id,
+      category_id || null,
+      payment_method_id || null,
       finalAmount,
       expense_date,
       description || null,
@@ -165,13 +133,21 @@ export const createExpense = async (req, res, next) => {
 };
 
 /**
- * Get all expenses for the authenticated user with optional filters
+ * Get all expenses for a user with optional filters
  * Requirements: 8.1, 8.2, 8.3, 8.4
  */
 export const getExpenses = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.query.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id query parameter is required",
+        400,
+      );
+    }
 
     // Extract filters from query parameters
     const filters = {};
@@ -202,14 +178,47 @@ export const getExpenses = async (req, res, next) => {
 };
 
 /**
- * Get a single expense by ID with ownership verification
+ * Get all expenses for a specific user by userId parameter
+ * Cleaner route: GET /api/expenses/user/:userId
+ */
+export const getExpensesByUserId = async (req, res, next) => {
+  try {
+    const userId = req.params.userId;
+
+    // Extract filters from query parameters
+    const filters = {};
+
+    if (req.query.start_date) {
+      filters.start_date = req.query.start_date;
+    }
+
+    if (req.query.end_date) {
+      filters.end_date = req.query.end_date;
+    }
+
+    if (req.query.category_id) {
+      filters.category_id = parseInt(req.query.category_id);
+    }
+
+    if (req.query.payment_method_id) {
+      filters.payment_method_id = parseInt(req.query.payment_method_id);
+    }
+
+    // Fetch expenses with user_id filter and additional filters
+    const expenses = await getExpensesByUser(userId, filters);
+
+    return successResponse(res, expenses, 200);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get a single expense by ID
  * Requirements: 8.5, 8.6, 8.7
  */
 export const getExpenseByIdController = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const expenseId = req.params.id;
 
     // Fetch expense by ID
@@ -217,16 +226,6 @@ export const getExpenseByIdController = async (req, res, next) => {
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Expense not found", 404);
-    }
-
-    // Verify expense belongs to user (ownership verification)
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to access this expense",
-        403,
-      );
     }
 
     // Include expense_items in single expense response
@@ -251,25 +250,13 @@ export const getExpenseByIdController = async (req, res, next) => {
  */
 export const updateExpenseController = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const expenseId = req.params.id;
 
-    // Verify expense exists and belongs to user
+    // Verify expense exists
     const expense = await getExpenseById(expenseId);
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Expense not found", 404);
-    }
-
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to update this expense",
-        403,
-      );
     }
 
     const {
@@ -282,43 +269,6 @@ export const updateExpenseController = async (req, res, next) => {
       receipt_url,
       is_recurring,
     } = req.body;
-
-    // If category_id changed, verify category belongs to user
-    if (category_id !== undefined && category_id !== expense.category_id) {
-      const category = await getCategoryById(category_id);
-      if (!category) {
-        return errorResponse(res, "NOT_FOUND", "Category not found", 404);
-      }
-
-      if (category.user_id !== userId) {
-        return errorResponse(
-          res,
-          "FORBIDDEN",
-          "You do not have permission to use this category",
-          403,
-        );
-      }
-    }
-
-    // If payment_method_id changed, verify payment method belongs to user
-    if (
-      payment_method_id !== undefined &&
-      payment_method_id !== expense.payment_method_id
-    ) {
-      const paymentMethod = await getPaymentMethodById(payment_method_id);
-      if (!paymentMethod) {
-        return errorResponse(res, "NOT_FOUND", "Payment method not found", 404);
-      }
-
-      if (paymentMethod.user_id !== userId) {
-        return errorResponse(
-          res,
-          "FORBIDDEN",
-          "You do not have permission to use this payment method",
-          403,
-        );
-      }
-    }
 
     // Build updates object
     const updates = {};
@@ -349,25 +299,13 @@ export const deleteExpenseController = async (req, res, next) => {
   const client = await pool.connect();
 
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const expenseId = req.params.id;
 
-    // Verify expense exists and belongs to user
+    // Verify expense exists
     const expense = await getExpenseById(expenseId);
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Expense not found", 404);
-    }
-
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to delete this expense",
-        403,
-      );
     }
 
     // Begin database transaction
@@ -404,13 +342,21 @@ export const deleteExpenseController = async (req, res, next) => {
 };
 
 /**
- * Get expense statistics for the authenticated user
+ * Get expense statistics for a user
  * Requirements: 12.1, 12.2, 12.3, 12.4, 12.5
  */
 export const getExpenseStatistics = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.query.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id query parameter is required",
+        400,
+      );
+    }
 
     // Extract date range filters from query parameters
     const startDate = req.query.start_date || null;

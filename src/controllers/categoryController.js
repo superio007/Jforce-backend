@@ -16,24 +16,21 @@ import {
  */
 export const createCategory = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
-    const { category_name, description, icon, color } = req.body;
+    const { user_id, category_name, description, icon, color } = req.body;
 
     // Validate required fields
-    if (!category_name) {
+    if (!user_id || !category_name) {
       return errorResponse(
         res,
         "VALIDATION_ERROR",
-        "Missing required field: category_name is required",
+        "Missing required fields: user_id and category_name are required",
         400,
       );
     }
 
     // Create category associated with user_id
     const category = await createCategoryModel(
-      userId,
+      user_id,
       category_name,
       description,
       icon,
@@ -47,13 +44,21 @@ export const createCategory = async (req, res, next) => {
 };
 
 /**
- * Get all categories for the authenticated user
+ * Get all categories for a user
  * Requirements: 5.3
  */
 export const getCategories = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.query.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id query parameter is required",
+        400,
+      );
+    }
 
     // Fetch categories filtering by user_id
     const categories = await getCategoriesByUser(userId);
@@ -70,25 +75,13 @@ export const getCategories = async (req, res, next) => {
  */
 export const updateCategory = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const categoryId = req.params.id;
 
-    // Verify category exists and belongs to user (ownership verification)
+    // Verify category exists
     const category = await getCategoryById(categoryId);
 
     if (!category) {
       return errorResponse(res, "NOT_FOUND", "Category not found", 404);
-    }
-
-    if (category.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to update this category",
-        403,
-      );
     }
 
     // Build updates object
@@ -115,25 +108,13 @@ export const updateCategory = async (req, res, next) => {
  */
 export const deleteCategory = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const categoryId = req.params.id;
 
-    // Verify category exists and belongs to user (ownership verification)
+    // Verify category exists
     const category = await getCategoryById(categoryId);
 
     if (!category) {
       return errorResponse(res, "NOT_FOUND", "Category not found", 404);
-    }
-
-    if (category.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to delete this category",
-        403,
-      );
     }
 
     // Delete category

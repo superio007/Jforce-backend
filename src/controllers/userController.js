@@ -140,8 +140,16 @@ export const login = async (req, res, next) => {
  */
 export const getProfile = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.query.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id query parameter is required",
+        400,
+      );
+    }
 
     // Fetch user by ID
     const user = await findUserById(userId);
@@ -165,8 +173,16 @@ export const getProfile = async (req, res, next) => {
  */
 export const updateProfile = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.body.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id is required in request body",
+        400,
+      );
+    }
 
     const { email, full_name, password } = req.body;
 
@@ -176,7 +192,7 @@ export const updateProfile = async (req, res, next) => {
     // Check email uniqueness if email is being updated (Requirement 4.3)
     if (email !== undefined) {
       const existingUser = await findUserByEmail(email);
-      if (existingUser && existingUser.user_id !== userId) {
+      if (existingUser && existingUser.user_id !== parseInt(userId)) {
         return errorResponse(
           res,
           "DUPLICATE_EMAIL",

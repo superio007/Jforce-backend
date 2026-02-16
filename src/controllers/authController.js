@@ -6,30 +6,43 @@ import { registerUser, loginUser } from "../models/authModel.js";
 
 export const registerUserController = async (req, res, next) => {
   try {
-    const result = await registerUser(
-      req.body.user_name,
-      req.body.user_email,
-      req.body.user_pass,
-      req.body.user_role,
-      req.body.is_doctor,
-      req.body.first_name,
-      req.body.last_name,
-      req.body.dob,
-      req.body.phone,
-      req.body.address,
-      req.body.city,
-      req.body.state,
-      req.body.zip,
-    );
+    const { username, email, password, full_name } = req.body;
+
+    // Validate required fields
+    if (!username || !email || !password || !full_name) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "Username, email, password, and full_name are required",
+        400,
+      );
+    }
+
+    const result = await registerUser(username, email, password, full_name);
     return successResponse(res, result, 201);
   } catch (err) {
+    if (err.message.includes("already exists")) {
+      return errorResponse(res, "VALIDATION_ERROR", err.message, 409);
+    }
     next(err);
   }
 };
 
 export const loginUserController = async (req, res, next) => {
   try {
-    const result = await loginUser(req.body.user_email, req.body.user_pass);
+    const { email, password } = req.body;
+
+    // Validate required fields
+    if (!email || !password) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "Email and password are required",
+        400,
+      );
+    }
+
+    const result = await loginUser(email, password);
 
     if (result?.error) {
       return errorResponse(res, "AUTHENTICATION_ERROR", result.error, 401);

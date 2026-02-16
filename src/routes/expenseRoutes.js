@@ -1,8 +1,8 @@
 import express from "express";
-import { authenticateToken } from "../middleware/auth.js";
 import {
   createExpense,
   getExpenses,
+  getExpensesByUserId,
   getExpenseByIdController,
   updateExpenseController,
   deleteExpenseController,
@@ -11,13 +11,27 @@ import {
 
 const router = express.Router();
 
-// All expense routes are protected
-// Note: Statistics route must come before /:id to avoid route conflict
-router.get("/expenses/statistics", authenticateToken, getExpenseStatistics);
-router.get("/expenses", authenticateToken, getExpenses);
-router.post("/expenses", authenticateToken, createExpense);
-router.get("/expenses/:id", authenticateToken, getExpenseByIdController);
-router.put("/expenses/:id", authenticateToken, updateExpenseController);
-router.delete("/expenses/:id", authenticateToken, deleteExpenseController);
+/**
+ * Expense API Routes
+ *
+ * GET    /api/expenses/user/:userId          - Get all expenses for a specific user
+ *                                              Optional query params: start_date, end_date, category_id, payment_method_id
+ * GET    /api/expenses?user_id=1             - Get expenses with query parameter (alternative)
+ * GET    /api/expenses/statistics?user_id=1  - Get expense statistics for a user
+ * POST   /api/expenses                       - Create new expense (requires user_id in body)
+ * GET    /api/expenses/:id                   - Get single expense by ID
+ * PUT    /api/expenses/:id                   - Update expense
+ * DELETE /api/expenses/:id                   - Delete expense
+ */
+
+// Expense routes (authentication removed)
+// Note: Statistics and user routes must come before /:id to avoid route conflict
+router.get("/expenses/statistics", getExpenseStatistics);
+router.get("/expenses/user/:userId", getExpensesByUserId);
+router.get("/expenses", getExpenses);
+router.post("/expenses", createExpense);
+router.get("/expenses/:id", getExpenseByIdController);
+router.put("/expenses/:id", updateExpenseController);
+router.delete("/expenses/:id", deleteExpenseController);
 
 export default router;

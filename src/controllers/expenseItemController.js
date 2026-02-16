@@ -17,9 +17,6 @@ import {
  */
 export const addExpenseItem = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const expenseId = req.params.id;
 
     const { item_name, quantity, unit_price } = req.body;
@@ -34,20 +31,11 @@ export const addExpenseItem = async (req, res, next) => {
       );
     }
 
-    // Verify expense exists and belongs to user (expense ownership verification)
+    // Verify expense exists
     const expense = await getExpenseById(expenseId);
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Expense not found", 404);
-    }
-
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to add items to this expense",
-        403,
-      );
     }
 
     // Calculate total_price = quantity × unit_price
@@ -77,9 +65,6 @@ export const addExpenseItem = async (req, res, next) => {
  */
 export const updateExpenseItem = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const itemId = req.params.id;
 
     const { item_name, quantity, unit_price } = req.body;
@@ -91,20 +76,11 @@ export const updateExpenseItem = async (req, res, next) => {
       return errorResponse(res, "NOT_FOUND", "Expense item not found", 404);
     }
 
-    // Verify parent expense belongs to user (expense ownership verification)
+    // Verify parent expense exists
     const expense = await getExpenseById(expenseItem.expense_id);
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Parent expense not found", 404);
-    }
-
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to update this expense item",
-        403,
-      );
     }
 
     // Build updates object
@@ -140,9 +116,6 @@ export const updateExpenseItem = async (req, res, next) => {
  */
 export const deleteExpenseItem = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const itemId = req.params.id;
 
     // Fetch expense_item with parent expense
@@ -152,20 +125,11 @@ export const deleteExpenseItem = async (req, res, next) => {
       return errorResponse(res, "NOT_FOUND", "Expense item not found", 404);
     }
 
-    // Verify parent expense belongs to user (expense ownership verification)
+    // Verify parent expense exists
     const expense = await getExpenseById(expenseItem.expense_id);
 
     if (!expense) {
       return errorResponse(res, "NOT_FOUND", "Parent expense not found", 404);
-    }
-
-    if (expense.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to delete this expense item",
-        403,
-      );
     }
 
     // Delete expense_item

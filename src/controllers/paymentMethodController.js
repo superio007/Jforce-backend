@@ -16,24 +16,21 @@ import {
  */
 export const createPaymentMethod = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
-    const { method_name, description } = req.body;
+    const { user_id, method_name, description } = req.body;
 
     // Validate required fields
-    if (!method_name) {
+    if (!user_id || !method_name) {
       return errorResponse(
         res,
         "VALIDATION_ERROR",
-        "Missing required field: method_name is required",
+        "Missing required fields: user_id and method_name are required",
         400,
       );
     }
 
     // Create payment method associated with user_id
     const paymentMethod = await createPaymentMethodModel(
-      userId,
+      user_id,
       method_name,
       description,
     );
@@ -45,13 +42,21 @@ export const createPaymentMethod = async (req, res, next) => {
 };
 
 /**
- * Get all payment methods for the authenticated user
+ * Get all payment methods for a user
  * Requirements: 6.3
  */
 export const getPaymentMethods = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
+    const userId = req.query.user_id;
+
+    if (!userId) {
+      return errorResponse(
+        res,
+        "VALIDATION_ERROR",
+        "user_id query parameter is required",
+        400,
+      );
+    }
 
     // Fetch payment methods filtering by user_id
     const paymentMethods = await getPaymentMethodsByUser(userId);
@@ -68,25 +73,13 @@ export const getPaymentMethods = async (req, res, next) => {
  */
 export const updatePaymentMethod = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const paymentMethodId = req.params.id;
 
-    // Verify payment method exists and belongs to user (ownership verification)
+    // Verify payment method exists
     const paymentMethod = await getPaymentMethodById(paymentMethodId);
 
     if (!paymentMethod) {
       return errorResponse(res, "NOT_FOUND", "Payment method not found", 404);
-    }
-
-    if (paymentMethod.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to update this payment method",
-        403,
-      );
     }
 
     // Build updates object
@@ -114,25 +107,13 @@ export const updatePaymentMethod = async (req, res, next) => {
  */
 export const deletePaymentMethod = async (req, res, next) => {
   try {
-    // Get user_id from req.user (set by authentication middleware)
-    const userId = req.user.id;
-
     const paymentMethodId = req.params.id;
 
-    // Verify payment method exists and belongs to user (ownership verification)
+    // Verify payment method exists
     const paymentMethod = await getPaymentMethodById(paymentMethodId);
 
     if (!paymentMethod) {
       return errorResponse(res, "NOT_FOUND", "Payment method not found", 404);
-    }
-
-    if (paymentMethod.user_id !== userId) {
-      return errorResponse(
-        res,
-        "FORBIDDEN",
-        "You do not have permission to delete this payment method",
-        403,
-      );
     }
 
     // Delete payment method
