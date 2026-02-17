@@ -11,10 +11,6 @@ import {
   errorResponse,
 } from "../middleware/handleResponse.js";
 
-/**
- * Add an expense item to an expense
- * Requirements: 11.1, 11.2, 11.6
- */
 export const addExpenseItem = async (req, res, next) => {
   try {
     const expenseId = req.params.id;
@@ -59,10 +55,6 @@ export const addExpenseItem = async (req, res, next) => {
   }
 };
 
-/**
- * Update an expense item
- * Requirements: 11.3, 11.4, 11.6
- */
 export const updateExpenseItem = async (req, res, next) => {
   try {
     const itemId = req.params.id;
@@ -110,10 +102,6 @@ export const updateExpenseItem = async (req, res, next) => {
   }
 };
 
-/**
- * Delete an expense item
- * Requirements: 11.5, 11.6
- */
 export const deleteExpenseItem = async (req, res, next) => {
   try {
     const itemId = req.params.id;

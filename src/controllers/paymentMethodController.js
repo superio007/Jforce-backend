@@ -10,10 +10,6 @@ import {
   errorResponse,
 } from "../middleware/handleResponse.js";
 
-/**
- * Create a new payment method
- * Requirements: 6.2
- */
 export const createPaymentMethod = async (req, res, next) => {
   try {
     const { user_id, method_name, description } = req.body;
@@ -41,10 +37,6 @@ export const createPaymentMethod = async (req, res, next) => {
   }
 };
 
-/**
- * Get all payment methods for a user
- * Requirements: 6.3
- */
 export const getPaymentMethods = async (req, res, next) => {
   try {
     const userId = req.query.user_id;
@@ -67,10 +59,6 @@ export const getPaymentMethods = async (req, res, next) => {
   }
 };
 
-/**
- * Update a payment method
- * Requirements: 6.4
- */
 export const updatePaymentMethod = async (req, res, next) => {
   try {
     const paymentMethodId = req.params.id;
@@ -101,10 +89,6 @@ export const updatePaymentMethod = async (req, res, next) => {
   }
 };
 
-/**
- * Delete a payment method
- * Requirements: 6.5, 6.6
- */
 export const deletePaymentMethod = async (req, res, next) => {
   try {
     const paymentMethodId = req.params.id;

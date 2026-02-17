@@ -134,10 +134,6 @@ export const login = async (req, res, next) => {
   }
 };
 
-/**
- * Get user profile
- * Requirements: 4.1
- */
 export const getProfile = async (req, res, next) => {
   try {
     const userId = req.query.user_id;
@@ -167,10 +163,6 @@ export const getProfile = async (req, res, next) => {
   }
 };
 
-/**
- * Update user profile
- * Requirements: 4.2, 4.3, 4.4, 4.5
- */
 export const updateProfile = async (req, res, next) => {
   try {
     const userId = req.body.user_id;

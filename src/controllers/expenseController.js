@@ -19,10 +19,6 @@ import {
   errorResponse,
 } from "../middleware/handleResponse.js";
 
-/**
- * Create a new expense
- * Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7
- */
 export const createExpense = async (req, res, next) => {
   const client = await pool.connect();
 
@@ -132,10 +128,6 @@ export const createExpense = async (req, res, next) => {
   }
 };
 
-/**
- * Get all expenses for a user with optional filters
- * Requirements: 8.1, 8.2, 8.3, 8.4
- */
 export const getExpenses = async (req, res, next) => {
   try {
     const userId = req.query.user_id;
@@ -177,10 +169,6 @@ export const getExpenses = async (req, res, next) => {
   }
 };
 
-/**
- * Get all expenses for a specific user by userId parameter
- * Cleaner route: GET /api/expenses/user/:userId
- */
 export const getExpensesByUserId = async (req, res, next) => {
   try {
     const userId = req.params.userId;
@@ -213,10 +201,6 @@ export const getExpensesByUserId = async (req, res, next) => {
   }
 };
 
-/**
- * Get a single expense by ID
- * Requirements: 8.5, 8.6, 8.7
- */
 export const getExpenseByIdController = async (req, res, next) => {
   try {
     const expenseId = req.params.id;
@@ -244,10 +228,6 @@ export const getExpenseByIdController = async (req, res, next) => {
   }
 };
 
-/**
- * Update an expense
- * Requirements: 9.1, 9.2, 9.3, 9.4, 9.5
- */
 export const updateExpenseController = async (req, res, next) => {
   try {
     const expenseId = req.params.id;
@@ -291,10 +271,6 @@ export const updateExpenseController = async (req, res, next) => {
   }
 };
 
-/**
- * Delete an expense
- * Requirements: 10.1, 10.2, 10.3, 10.4
- */
 export const deleteExpenseController = async (req, res, next) => {
   const client = await pool.connect();
 
@@ -341,10 +317,6 @@ export const deleteExpenseController = async (req, res, next) => {
   }
 };
 
-/**
- * Get expense statistics for a user
- * Requirements: 12.1, 12.2, 12.3, 12.4, 12.5
- */
 export const getExpenseStatistics = async (req, res, next) => {
   try {
     const userId = req.query.user_id;

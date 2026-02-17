@@ -10,10 +10,6 @@ import {
   errorResponse,
 } from "../middleware/handleResponse.js";
 
-/**
- * Create a new category
- * Requirements: 5.2
- */
 export const createCategory = async (req, res, next) => {
   try {
     const { user_id, category_name, description, icon, color } = req.body;
@@ -43,10 +39,6 @@ export const createCategory = async (req, res, next) => {
   }
 };
 
-/**
- * Get all categories for a user
- * Requirements: 5.3
- */
 export const getCategories = async (req, res, next) => {
   try {
     const userId = req.query.user_id;
@@ -69,10 +61,6 @@ export const getCategories = async (req, res, next) => {
   }
 };
 
-/**
- * Update a category
- * Requirements: 5.4
- */
 export const updateCategory = async (req, res, next) => {
   try {
     const categoryId = req.params.id;
@@ -102,10 +90,6 @@ export const updateCategory = async (req, res, next) => {
   }
 };
 
-/**
- * Delete a category
- * Requirements: 5.5, 5.6
- */
 export const deleteCategory = async (req, res, next) => {
   try {
     const categoryId = req.params.id;

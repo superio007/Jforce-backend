@@ -1,11 +1,5 @@
 import jwt from "jsonwebtoken";
 
-/**
- * JWT Authentication Middleware
- * Validates JWT tokens and attaches user_id to req.user
- *
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5
- */
 function authenticateToken(req, res, next) {
   // Extract token from Authorization header
   const authHeader = req.headers["authorization"];
